@@ -1,0 +1,6 @@
+{
+  "name": "Saga Gemilang — Hospitality Supplier",
+  "description": "Platform pengadaan B2B amenities, laundry chemicals, housekeeping chemicals, dan linen untuk hotel, resort, vila, rumah sakit, klinik, dan commercial laundry di Indonesia.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

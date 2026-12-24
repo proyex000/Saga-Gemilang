@@ -1,0 +1,67 @@
+@import "tailwindcss";
+
+@theme inline {
+  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-display: "Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system, sans-serif;
+
+  --color-saga-crimson: #B82026;
+  --color-saga-crimson-hover: #8F161B;
+  --color-saga-crimson-soft: #FDF2F2;
+  --color-saga-ink: #1A1A1A;
+  --color-saga-body: #2E2E32;
+  --color-saga-muted: #666670;
+  --color-saga-border: #E6E6EB;
+  --color-saga-surface: #F8F8FA;
+  --color-saga-footer: #141416;
+
+  --color-status-success: #157347;
+  --color-status-success-bg: #EBF7F1;
+  --color-status-info: #1D4ED8;
+  --color-status-info-bg: #EEF4FF;
+  --color-status-warning: #B45309;
+  --color-status-warning-bg: #FEF6E7;
+  --color-status-danger: #991B1B;
+  --color-status-danger-bg: #FEECEC;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    background-color: #FFFFFF;
+    color: #2E2E32;
+  }
+
+  body {
+    font-family: "Inter", ui-sans-serif, system-ui, -apple-system, sans-serif;
+    background-color: #FFFFFF;
+    color: #2E2E32;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    font-family: "Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system, sans-serif;
+    color: #1A1A1A;
+    text-wrap: balance;
+  }
+
+  *:focus-visible {
+    outline: 2px solid #B82026;
+    outline-offset: 2px;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
