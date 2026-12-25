@@ -7,38 +7,91 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
-model Staff {
-  id           String    @id @default(cuid())
-  email        String    @unique @db.VarChar(191)
-  name         String    @db.VarChar(120)
-  passwordHash String    @db.VarChar(255)
-  isActive     Boolean   @default(true)
-  failedLogins Int       @default(0)
-  lockedUntil  DateTime?
-}
-
-model Image {
-  id   String @id @default(cuid())
-  data Bytes  @db.MediumBlob
-}
-
 model Category {
-  id       String    @id @default(cuid())
-  slug     String    @unique @db.VarChar(160)
-  name     String    @unique @db.VarChar(120)
-  imageUrl String?   @db.VarChar(255)
-  products Product[]
+  id          String    @id @default(cuid())
+  slug        String    @unique @db.VarChar(80)
+  name        String    @db.VarChar(120)
+  description String?   @db.Text
+  sortOrder   Int       @default(0)
+  isActive    Boolean   @default(true)
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  products    Product[]
+
+  @@index([isActive, sortOrder])
+  @@map("categories")
 }
 
 model Product {
-  id          String   @id @default(cuid())
-  slug        String   @unique @db.VarChar(180)
-  name        String   @db.VarChar(160)
-  description String?  @db.Text
-  unit        String?  @db.VarChar(50)
-  price       Int?
-  imageUrl    String?  @db.VarChar(255)
-  createdAt   DateTime @default(now())
+  id          String         @id @default(cuid())
   categoryId  String
-  category    Category @relation(fields: [categoryId], references: [id])
+  slug        String         @unique @db.VarChar(191)
+  name        String         @db.VarChar(191)
+  unit        String         @default("pcs") @db.VarChar(60)
+  price       Decimal        @db.Decimal(18, 2)
+  description String?        @db.Text
+  isActive    Boolean        @default(true)
+  createdAt   DateTime       @default(now())
+  updatedAt   DateTime       @updatedAt
+  deletedAt   DateTime?
+  category    Category       @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  images      ProductImage[]
+
+  @@index([isActive, deletedAt, createdAt])
+  @@index([categoryId, isActive, deletedAt])
+  @@index([price])
+  @@map("products")
+}
+
+model ProductImage {
+  id         String   @id @default(cuid())
+  productId  String
+  storageKey String   @db.VarChar(255)
+  url        String   @db.VarChar(500)
+  altText    String   @db.VarChar(191)
+  sortOrder  Int      @default(0)
+  createdAt  DateTime @default(now())
+  product    Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@index([productId, sortOrder])
+  @@map("product_images")
+}
+
+model Worker {
+  id           String          @id @default(cuid())
+  email        String          @unique @db.VarChar(191)
+  fullName     String          @db.VarChar(150)
+  passwordHash String          @db.VarChar(255)
+  isActive     Boolean         @default(true)
+  lastLoginAt  DateTime?
+  createdAt    DateTime        @default(now())
+  updatedAt    DateTime        @updatedAt
+  sessions     WorkerSession[]
+
+  @@map("workers")
+}
+
+model WorkerSession {
+  id         String    @id @default(cuid())
+  tokenHash  String    @unique @db.Char(64)
+  workerId   String
+  ipAddress  String?   @db.VarChar(64)
+  userAgent  String?   @db.VarChar(255)
+  expiresAt  DateTime
+  revokedAt  DateTime?
+  createdAt  DateTime  @default(now())
+  worker     Worker    @relation(fields: [workerId], references: [id], onDelete: Cascade)
+
+  @@index([workerId, expiresAt])
+  @@map("worker_sessions")
+}
+
+model RateLimitBucket {
+  bucketKey   String   @id @db.VarChar(191)
+  hits        Int      @default(0)
+  windowStart DateTime @default(now())
+  expiresAt   DateTime
+
+  @@index([expiresAt])
+  @@map("rate_limit_buckets")
 }
